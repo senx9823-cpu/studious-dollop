@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>联动福利</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;min-height:100%;font-family:'Microsoft YaHei','PingFang SC',sans-serif;overflow-x:hidden;background:#000}
+
+/* ---------- 主容器 ---------- */
+.container{
+  position:relative;z-index:1;width:100%;max-width:420px;
+  margin:0 auto;min-height:100vh;background:#000;
+}
+
+/* ---------- 海报区域 ---------- */
+.hero-banner{
+  width:100%;position:relative;
+}
+.hero-banner img{
+  width:100%;display:block;
+}
+
+/* ---------- 呼吸动画 ---------- */
+@keyframes breathe{
+  0%,100%{transform:scale(1)}
+  50%{transform:scale(1.06)}
+}
+.breathe-anim{
+  animation:breathe 1.5s ease-in-out infinite;
+}
+
+/* ---------- 滚动通知条（胶囊气泡横滚） ---------- */
+.notify-bar{
+  position:absolute;
+  left:0;right:0;
+  bottom:39%;   /* 恢复旧海报对应的位置，避开底部奖励一览 */
+  z-index:10;
+  overflow:hidden;
+  height:30px;
+}
+.notify-track{
+  display:flex;
+  white-space:nowrap;
+  animation:marquee-scroll 30s linear infinite;
+  height:30px;
+  align-items:center;
+  gap:8px;
+}
+.notify-track .bubble{
+  display:inline-flex;
+  align-items:center;
+  height:26px;
+  padding:0 10px;
+  border-radius:13px;
+  font-size:11px;
+  color:#fff;
+  font-weight:600;
+  letter-spacing:.3px;
+  white-space:nowrap;
+  background:rgba(0,0,0,.7);
+  flex-shrink:0;
+  box-shadow:0 1px 3px rgba(0,0,0,.3);
+}
+@keyframes marquee-scroll{
+  0%{transform:translateX(0)}
+  100%{transform:translateX(-50%)}
+}
+
+/* ---------- 输入提示图片 ---------- */
+.input-hint-img{
+  text-align:left;
+  padding:10px 18px 2px 8px;
+  position:relative;z-index:3;
+  transform:translate(0px,0px);   /* ?adjust 固化：第一步提示位置 */
+  pointer-events:none;   /* 提示图不拦截点击，保证下方输入框可点可输入 */
+}
+.input-hint-img img{
+  width:50%;
+  display:block;
+}
+.input-hint-img.hidden{
+  display:none;
+}
+
+/* ---------- 输入区域 ---------- */
+.input-section{
+  padding:4px 18px 8px;
+  position:relative;z-index:4;   /* 高于提示图，确保输入框在上层可聚焦 */
+}
+.input-wrap{
+  background:#fff;
+  border-radius:28px;
+  padding:0 18px 0 12px;
+  display:flex;align-items:center;gap:10px;
+  height:54px;
+  border:none;
+  box-shadow:0 2px 8px rgba(0,0,0,.15);
+  transform:translate(-3px,-1px);   /* ?adjust 固化：手机号框位置 */
+}
+.input-wrap:focus-within{
+  box-shadow:0 2px 12px rgba(255,126,179,.25);
+  border:1.5px solid #ff7eb3;
+}
+.input-wrap .icon{
+  width:24px;height:24px;flex-shrink:0;object-fit:contain;
+}
+.input-wrap input{
+  flex:1;border:none;outline:none;
+  font-size:18px;color:#333;font-weight:500;letter-spacing:2px;
+  background:transparent;height:100%;
+}
+.input-wrap input::placeholder{color:#bbb;font-size:17px;letter-spacing:2px}
+
+/* ---------- 验证码输入框 ---------- */
+.verify-section{
+  padding:4px 18px 8px;
+  position:relative;z-index:5;   /* 高于手机号输入框，保证第二步提示图不被遮挡 */
+  transform:translate(-1px,2px);   /* ?adjust 固化：验证码框位置 */
+  display:none;
+}
+.verify-section.show{display:block}
+.verify-step-img{
+  position:absolute;
+  right:-42px;
+  top:-35px;
+  transform:translate(-14px,-2px);   /* ?adjust 固化：第二步提示位置 */
+  z-index:5;
+  pointer-events:none;   /* 提示图不拦截点击，保证下方验证码输入框/按钮可点 */
+}
+.verify-step-img img{
+  width:240px;
+  display:block;
+}
+.verify-wrap{
+  background:#fff;
+  border-radius:28px;
+  padding:0 4px 0 12px;
+  display:flex;align-items:center;gap:10px;
+  height:54px;
+  border:none;
+  box-shadow:0 2px 8px rgba(0,0,0,.15);
+}
+.verify-wrap:focus-within{
+  box-shadow:0 2px 12px rgba(255,126,179,.25);
+  border:1.5px solid #ff7eb3;
+}
+.verify-wrap .icon{
+  width:24px;height:24px;flex-shrink:0;
+  font-size:22px;line-height:24px;text-align:center;
+}
+.verify-wrap input{
+  flex:1;border:none;outline:none;
+  font-size:18px;color:#333;font-weight:500;letter-spacing:2px;
+  background:transparent;height:100%;
+}
+.verify-wrap input::placeholder{color:#bbb;font-size:17px;letter-spacing:2px}
+.verify-code-btn{
+  flex-shrink:0;
+  height:36px;
+  padding:0 12px;
+  border-radius:18px;
+  background:linear-gradient(135deg,#ff8ab3,#ff5e9c);
+  color:#fff;font-size:13px;font-weight:700;
+  border:none;cursor:pointer;
+  letter-spacing:1px;
+  white-space:nowrap;
+  box-shadow:0 2px 6px rgba(255,94,156,.3);
+  transform:translate(-32px,0px);   /* ?adjust 固化：获取验证码按钮位置 */
+}
+.verify-code-btn:disabled{
+  background:#555;color:#aaa;cursor:not-allowed;
+  box-shadow:none;
+}
+
+/* ---------- 协议 ---------- */
+.agree-section{
+  padding:4px 20px 8px;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  position:relative;z-index:3;
+  transform:translate(0px,4px);   /* ?adjust 固化：协议位置 */
+}
+.agree-section input[type="checkbox"]{
+  width:18px;height:18px;
+  accent-color:#ff7eb3;flex-shrink:0;
+}
+.agree-section label{
+  font-size:14px;color:rgba(220,210,240,.7);line-height:1.6;
+  font-weight:500;
+}
+.agree-section label .hl{
+  color:#f5a623;font-weight:600;
+}
+
+/* ---------- 立即领取按钮（立即获取按钮.PNG 直接使用，可 ?adjust 微调） ---------- */
+.claim-btn-section{
+  padding:0 18px 24px;
+  position:relative;z-index:3;
+}
+.claim-btn-crop{
+  width:90%;
+  margin:-6px auto 0;
+  transform:translate(-4px,8px);   /* ?adjust 固化：领取按钮位置 */
+}
+.claim-btn-crop img{
+  width:100%;
+  display:block;
+  cursor:pointer;
+  transition:transform .15s;
+}
+.claim-btn-crop img:active{transform:scale(.96)}
+.claim-btn-crop img.breathe-anim{
+  animation:breathe 1.5s ease-in-out infinite;
+}
+
+/* ---------- Loading（可爱糖果风：软萌蛋仔 + 玻璃卡片 + 糖果进度条） ---------- */
+.loading-overlay{
+  position:fixed;inset:0;z-index:100;
+  display:none;align-items:center;justify-content:center;
+  overflow:hidden;
+  background:
+    radial-gradient(circle at 50% 30%,rgba(255,255,255,.92) 0 14%,transparent 54%),
+    linear-gradient(160deg,#fff3d6 0%,#ffe2ee 42%,#dff2ff 100%);
+}
+.loading-overlay.active{display:flex}
+/* 柔和光斑 + 少量泡泡 + 小星星 */
+.loading-overlay::before{
+  content:'';position:absolute;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(circle at 18% 18%,rgba(255,209,102,.32) 0 12%,transparent 38%),
+    radial-gradient(circle at 84% 72%,rgba(168,214,255,.38) 0 14%,transparent 40%);
+}
+.cute-bubbles{position:absolute;inset:0;z-index:1;pointer-events:none}
+.cute-bubbles i{
+  position:absolute;border-radius:50%;
+  background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.95),rgba(255,255,255,.25) 58%,transparent 72%);
+  animation:bubble-float 5s ease-in-out infinite;
+}
+.cute-bubbles i:nth-child(1){width:34px;height:34px;left:12%;top:16%;animation-delay:0s}
+.cute-bubbles i:nth-child(2){width:22px;height:22px;left:84%;top:20%;animation-delay:.9s}
+.cute-bubbles i:nth-child(3){width:28px;height:28px;left:20%;top:76%;animation-delay:1.8s}
+.cute-bubbles i:nth-child(4){width:16px;height:16px;left:78%;top:68%;animation-delay:2.6s}
+@keyframes bubble-float{
+  0%,100%{transform:translateY(0) scale(1);opacity:.55}
+  50%{transform:translateY(-14px) scale(1.08);opacity:.95}
+}
+.cute-stars{position:absolute;inset:0;z-index:1;pointer-events:none}
+.cute-stars i{
+  position:absolute;color:#ff9ec4;font-size:20px;line-height:1;
+  text-shadow:0 2px 6px rgba(255,140,180,.35);
+  animation:star-twinkle 2.4s ease-in-out infinite;
+}
+.cute-stars i:nth-child(1){left:16%;top:38%;animation-delay:0s}
+.cute-stars i:nth-child(2){left:82%;top:44%;font-size:16px;animation-delay:.7s}
+.cute-stars i:nth-child(3){left:28%;top:14%;font-size:14px;animation-delay:1.4s}
+.cute-stars i:nth-child(4){left:70%;top:82%;animation-delay:2s}
+@keyframes star-twinkle{
+  0%,100%{transform:scale(.8) rotate(-8deg);opacity:.45}
+  50%{transform:scale(1.2) rotate(8deg);opacity:1}
+}
+
+/* 玻璃卡片：把内容收拢成一块，精致但不散 */
+.load-card{
+  position:relative;z-index:2;width:min(88vw,360px);
+  padding:26px 24px 24px;border-radius:32px;
+  background:rgba(255,255,255,.62);
+  border:2px solid rgba(255,255,255,.85);
+  box-shadow:0 18px 40px rgba(180,110,150,.22),inset 0 1px 0 rgba(255,255,255,.9);
+  backdrop-filter:blur(10px);
+  display:flex;flex-direction:column;align-items:center;gap:18px;
+}
+/* 立体星星徽章（无面孔，可爱不惊悚） */
+.cute-star-badge{
+  position:relative;width:180px;height:160px;
+  display:flex;align-items:center;justify-content:center;
+  animation:star-bob 2s ease-in-out infinite;
+}
+.cute-star-badge::before{
+  content:'';position:absolute;inset:-8px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,158,196,.3),transparent 68%);
+  filter:blur(8px);
+}
+.star-shape{
+  position:relative;font-size:112px;line-height:1;
+  background:linear-gradient(160deg,#fff4b8 0%,#ffd166 42%,#ff9ec4 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 5px 0 rgba(220,130,90,.28)) drop-shadow(0 10px 18px rgba(255,140,170,.45));
+}
+.badge-spark{
+  position:absolute;color:#ffd166;font-size:18px;
+  text-shadow:0 2px 6px rgba(255,190,90,.5);
+  animation:star-twinkle 2s ease-in-out infinite;
+}
+.badge-spark.s1{left:18px;top:38px}
+.badge-spark.s2{right:20px;bottom:26px;font-size:14px;animation-delay:.8s}
+.badge-spark.s3{right:16px;top:46px;font-size:12px;animation-delay:1.4s}
+@keyframes star-bob{
+  0%,100%{transform:translateY(0) rotate(-4deg)}
+  50%{transform:translateY(-9px) rotate(4deg)}
+}
+
+/* 文案 */
+.loading-text{text-align:center}
+.loading-kicker{
+  display:inline-block;padding:3px 12px;border-radius:12px;
+  background:rgba(255,158,196,.18);color:#d76a96;
+  font-size:11px;letter-spacing:3px;font-weight:800;margin-bottom:8px;
+}
+.loading-percent{
+  font-size:66px;line-height:1;font-weight:900;letter-spacing:-2px;
+  background:linear-gradient(180deg,#ff9ec4,#ff6f9c 55%,#ff9a5c);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 3px 0 #fff) drop-shadow(0 6px 12px rgba(255,120,160,.35));
+}
+.loading-main{
+  margin-top:8px;font-size:17px;letter-spacing:4px;color:#d45483;font-weight:800;
+  text-shadow:0 2px 0 rgba(255,255,255,.9);
+}
+
+/* 糖果进度条 */
+.load-bar{position:relative;width:260px}
+.load-bar-track{
+  position:relative;height:14px;border-radius:8px;
+  background:rgba(255,255,255,.85);border:2px solid #fff;
+  box-shadow:inset 0 2px 5px rgba(210,130,160,.25),0 3px 8px rgba(190,110,150,.15);
+}
+.load-bar-fill{
+  position:relative;height:100%;width:0%;border-radius:8px;
+  background:linear-gradient(90deg,#ffb0c8,#ff7fae 55%,#ffc46b);
+  box-shadow:0 0 12px rgba(255,126,174,.5);
+  transition:width .5s ease;overflow:hidden;
+}
+.load-bar-fill::after{
+  content:'';position:absolute;inset:0;
+  background:repeating-linear-gradient(115deg,rgba(255,255,255,.5) 0 10px,transparent 10px 20px);
+  animation:candy-flow 1s linear infinite;
+}
+@keyframes candy-flow{from{background-position:0 0}to{background-position:20px 0}}
+
+/* ---------- 成功弹窗 ---------- */
+.modal-overlay{
+  position:fixed;inset:0;background:#000;z-index:200;
+  display:none;align-items:center;justify-content:center;
+}
+.modal-overlay.active{display:flex}
+.modal{
+  position:absolute;
+  left:41.1%;top:27.1%;width:17.7%;   /* ?adjust 固化：弹窗卡片位置与大小（相对视口） */
+  aspect-ratio:2560/3712;   /* 弹窗比例由底图脚本按超清蛋蛋.JPG真实尺寸自动设置（2560x3712） */
+  border-radius:16px;
+  overflow:hidden;
+  margin:0;
+  animation:modal-in .55s cubic-bezier(.2,.8,.3,1);
+  box-shadow:0 10px 40px rgba(0,0,0,.35);
+}
+/* 弹窗出场：一道金色扫光 */
+.modal::after{
+  content:'';position:absolute;inset:0;z-index:5;pointer-events:none;
+  background:linear-gradient(115deg,transparent 36%,rgba(255,255,255,.6) 49%,transparent 62%);
+  transform:translateX(-120%);
+  animation:modal-sweep .9s ease-out .12s;
+}
+body.adjust-mode .modal::after{animation:none;display:none}
+/* 底图：绝对定位铺满卡片，不变形（卡片比例=图片比例） */
+.modal-bg{
+  position:absolute;
+  top:0;left:0;
+  width:100%;
+  height:100%;
+}
+/* 内容层：铺满卡片，内部元素全部绝对定位（默认居中，可用 ?adjust 拖动微调） */
+.modal-body{
+  position:absolute;
+  inset:0;
+}
+.modal-body > *{
+  position:absolute;
+  margin:0;
+  text-align:center;
+}
+/* 位置已按 ?adjust 固化 */
+.modal .check{left:43.6%;top:2.9%;width:19%;height:auto;display:block;animation:check-pop .5s ease-out;filter:drop-shadow(0 4px 12px rgba(0,0,0,.35))}
+.modal h2{left:11.6%;top:13.5%;width:80%;font-size:32px;color:#c2185b;letter-spacing:3px;font-weight:900;text-shadow:0 1px 4px rgba(255,255,255,.7)}
+.modal p{left:10.2%;top:24%;width:84%;font-size:16px;color:#7a3b52;line-height:1.5;font-weight:600;text-shadow:0 1px 4px rgba(255,255,255,.7)}
+@keyframes modal-in{
+  0%{opacity:1;transform:scale(.88) translateY(24px);box-shadow:0 0 0 rgba(255,190,70,0)}
+  55%{opacity:1;transform:scale(1.035) translateY(-5px);box-shadow:0 0 46px rgba(255,190,70,.5)}
+  100%{opacity:1;transform:scale(1) translateY(0);box-shadow:0 10px 40px rgba(0,0,0,.35)}
+}
+@keyframes modal-sweep{from{transform:translateX(-120%)}to{transform:translateX(120%)}}
+@keyframes check-pop{0%{transform:scale(0)}50%{transform:scale(1.2)}100%{transform:scale(1)}}
+/* 手机端：宽屏百分比参数会把卡片压成几十像素，这里改为按屏宽居中显示 */
+@media (max-width:768px){
+  .modal{
+    left:50%;top:50%;width:min(86vw,340px);
+    transform:translate(-50%,-50%);
+    animation:modal-in-mobile .55s cubic-bezier(.2,.8,.3,1);
+  }
+  @keyframes modal-in-mobile{
+    0%{opacity:1;transform:translate(-50%,-50%) scale(.88)}
+    55%{opacity:1;transform:translate(-50%,-50%) scale(1.035)}
+    100%{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  }
+  .modal h2{font-size:26px}
+  .modal p{font-size:14px}
+  .redeem-code{left:18%;width:64%}
+  .redeem-code .code{font-size:15px;padding:4px 8px}
+  .copy-btn{height:26px;padding:0 9px;font-size:11px}
+}
+
+/* ===== 奖励条（整条图片，自带奖励图标，恢复旧位置） ===== */
+.reward-row{
+  left:9.1%;top:37.3%;width:84%;
+}
+.reward-row img{
+  width:100%;
+  height:auto;
+  display:block;
+  border-radius:10px;
+  animation:reward-shine 1.1s ease-out .2s;
+}
+@keyframes reward-shine{
+  0%{filter:brightness(1.6) drop-shadow(0 0 18px rgba(255,214,120,.9));transform:scale(.94)}
+  55%{filter:brightness(1.15) drop-shadow(0 0 10px rgba(255,214,120,.5));transform:scale(1.02)}
+  100%{filter:none;transform:scale(1)}
+}
+body.adjust-mode .reward-row img{animation:none}
+.redeem-code{
+  left:3.8%;top:61.3%;width:52%;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  font-size:13px;color:#a04a68;font-weight:600;
+  white-space:nowrap;
+}
+.redeem-code .code{
+  position:relative;
+  font-family:Consolas,'Courier New',monospace;
+  font-size:17px;font-weight:900;color:#e91e63;letter-spacing:2px;
+  background:#fff;
+  border:1.5px dashed #ff8ab3;
+  border-radius:10px;padding:5px 12px;
+  white-space:nowrap;
+  /* 炸弹炸开出场特效 */
+  animation:code-bomb .7s cubic-bezier(.2,.8,.3,1) .35s both;
+}
+/* 爆炸金光 */
+.redeem-code .code::before{
+  content:'';position:absolute;inset:-2px;border-radius:12px;
+  background:radial-gradient(circle,rgba(255,225,77,.6),rgba(255,225,77,0) 70%);
+  pointer-events:none;
+  animation:code-flash .65s ease-out .35s both;
+}
+/* 冲击波圆环 */
+.redeem-code .code::after{
+  content:'';position:absolute;inset:0;border-radius:10px;
+  border:2px solid rgba(255,225,77,.9);
+  pointer-events:none;
+  animation:code-shock .7s ease-out .35s both;
+}
+@keyframes code-bomb{
+  0%{transform:scale(1);opacity:1;filter:none}
+  40%{transform:scale(1.3);opacity:1;filter:blur(0)}
+  55%{transform:scale(.9)}
+  70%{transform:scale(1.07)}
+  85%{transform:scale(.98)}
+  100%{transform:scale(1)}
+}
+@keyframes code-flash{
+  0%{opacity:0;transform:scale(.4)}
+  25%{opacity:1}
+  100%{opacity:0;transform:scale(1.9)}
+}
+@keyframes code-shock{
+  0%{transform:scale(.6);opacity:0}
+  20%{opacity:1}
+  100%{transform:scale(2.3);opacity:0}
+}
+/* ===== 兑换码复制按钮（糖果渐变 pill + 高光流光 + 点击缩放 + 复制成功变绿） ===== */
+.copy-btn{
+  position:relative;
+  flex-shrink:0;
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  height:30px;
+  padding:0 14px;
+  border:none;
+  border-radius:15px;
+  background:linear-gradient(135deg,#ff9ec4 0%,#ff5e9c 100%);
+  color:#fff;
+  font-size:12px;
+  font-weight:700;
+  letter-spacing:1px;
+  cursor:pointer;
+  white-space:nowrap;
+  overflow:hidden;
+  box-shadow:0 3px 8px rgba(255,94,156,.35),inset 0 1px 0 rgba(255,255,255,.4);
+  transition:transform .15s ease,box-shadow .15s ease,filter .15s ease,background .3s ease;
+}
+/* 高光流光 */
+.copy-btn::after{
+  content:'';
+  position:absolute;
+  top:0;left:-70%;
+  width:45%;height:100%;
+  background:linear-gradient(105deg,transparent,rgba(255,255,255,.55),transparent);
+  transform:skewX(-20deg);
+  animation:copy-btn-shine 2.8s ease-in-out infinite;
+  pointer-events:none;
+}
+@keyframes copy-btn-shine{0%,60%{left:-70%}100%{left:130%}}
+.copy-btn:hover{
+  filter:brightness(1.07);
+  box-shadow:0 5px 14px rgba(255,94,156,.45),inset 0 1px 0 rgba(255,255,255,.4);
+}
+.copy-btn:active{transform:scale(.93)}
+/* 复制成功：变绿 + 小弹跳 */
+.copy-btn.copied{
+  background:linear-gradient(135deg,#8fd96a,#4faf4f);
+  box-shadow:0 3px 10px rgba(79,175,79,.4),inset 0 1px 0 rgba(255,255,255,.4);
+  animation:copy-btn-pop .35s ease;
+}
+.copy-btn.copied::after{display:none}
+@keyframes copy-btn-pop{0%{transform:scale(.85)}55%{transform:scale(1.12)}100%{transform:scale(1)}}
+.copy-btn svg{flex-shrink:0}
+.copy-toast{
+  position:fixed;top:50%;left:50%;z-index:300;
+  transform:translate(-50%,-50%) scale(.85);
+  background:rgba(0,0,0,.72);color:#fff;
+  font-size:14px;font-weight:600;letter-spacing:1px;
+  padding:14px 30px;border-radius:28px;
+  display:flex;align-items:center;gap:8px;
+  box-shadow:0 4px 20px rgba(0,0,0,.35);
+  white-space:nowrap;opacity:0;pointer-events:none;
+  transition:all .3s ease;
+}
+.copy-toast .tick{
+  width:18px;height:18px;border-radius:50%;flex-shrink:0;
+  background:linear-gradient(135deg,#ffd54f,#ffb300);
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;color:#4a3010;font-weight:900;
+}
+.copy-toast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.modal-btn{
+  left:21%;top:72.9%;width:60%;height:44px;
+  font-size:16px;font-weight:700;color:#fff;
+  cursor:pointer;letter-spacing:3px;position:absolute;border:none;
+  background:linear-gradient(135deg,#ff8ab3,#ff5e9c);
+  border-radius:24px;
+  transition:all .2s;
+}
+.modal-btn:hover{background:linear-gradient(135deg,#ff5e9c,#ff3d87)}
+
+/* ---------- 抖动 ---------- */
+@keyframes shake{
+  0%,100%{transform:translateX(0)}
+  20%{transform:translateX(-8px)}
+  40%{transform:translateX(8px)}
+  60%{transform:translateX(-5px)}
+  80%{transform:translateX(5px)}
+}
+.shake{animation:shake .4s ease-in-out}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- 海报 + 举报按钮 + 通知条 -->
+  <div class="hero-banner">
+    <img src="去水印3.jpg" alt="联动活动海报">
+    <!-- 滚动通知条 -->
+    <div class="notify-bar" id="notifyBar">
+      <div class="notify-track" id="notifyTrack"></div>
+    </div>
+  </div>
+
+  <!-- 输入提示图片 -->
+  <div class="input-hint-img breathe-anim" id="phoneHintImg">
+    <img src="输入手机号.png" alt="输入手机号">
+  </div>
+
+  <!-- 手机号输入 -->
+  <div class="input-section">
+    <div class="input-wrap" id="phoneWrap">
+      <img class="icon" src="屏幕截图 2026-06-23 172222.png" alt="电话">
+      <input type="tel" id="phoneInput" placeholder="请输入您的手机号码" maxlength="11" inputmode="numeric">
+    </div>
+  </div>
+
+  <!-- 验证码输入（动态显示） -->
+  <div class="verify-section" id="verifySection">
+    <div class="verify-step-img breathe-anim">
+      <img src="第二步.png" alt="第2步">
+    </div>
+    <div class="verify-wrap" id="verifyWrap">
+      <span class="icon">✉</span>
+      <input type="text" id="verifyInput" placeholder="请输入短信验证码" maxlength="6" inputmode="numeric">
+      <button class="verify-code-btn" id="verifyCodeBtn" onclick="sendVerifyCode()">获取验证码</button>
+    </div>
+  </div>
+
+  <!-- 协议 -->
+  <div class="agree-section">
+    <input type="checkbox" id="agree" checked>
+    <label for="agree">我已阅读并同意<span class="hl">《协议》《抽奖具有概率性》</span></label>
+  </div>
+
+  <!-- 立即领取按钮 -->
+  <div class="claim-btn-section">
+    <div class="claim-btn-crop">
+      <img class="breathe-anim" src="立即获取按钮.PNG" alt="立即获取" onclick="handleClaim()">
+    </div>
+  </div>
+
+</div>
+
+<!-- 复制成功提示 -->
+<div class="copy-toast" id="copyToast"><span class="tick">&#10003;</span>复制成功</div>
+
+<!-- Loading -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="cute-bubbles" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div class="cute-stars" aria-hidden="true"><i>✦</i><i>✧</i><i>✦</i><i>✧</i></div>
+  <div class="load-card">
+    <div class="cute-star-badge" aria-hidden="true">
+      <span class="badge-spark s1">✦</span><span class="badge-spark s2">✧</span><span class="badge-spark s3">✦</span>
+      <div class="star-shape">★</div>
+    </div>
+    <div class="loading-text">
+      <div class="loading-kicker" id="loadingStep">步骤 1/3</div>
+      <div class="loading-percent" id="loadingPercent">0%</div>
+      <div class="loading-main" id="loadingMain">福利加载中</div>
+    </div>
+    <div class="load-bar">
+      <div class="load-bar-track"><div class="load-bar-fill" id="progressBar"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- 成功弹窗 -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <img class="modal-bg" src="超清蛋蛋.JPG" alt="">
+    <div class="modal-body">
+      <img class="check" src="打勾.PNG" alt="成功">
+      <h2>恭喜中奖</h2>
+      <p>联动好礼已发送<br>请进游戏内兑换</p>
+      <div class="reward-row">
+        <img src="三奖励框.png" alt="蛋币3280、彩虹币328、土间埋">
+      </div>
+      <div class="redeem-code">兑换码为<span class="code" id="codeText">B3***9D8</span><button class="copy-btn" id="copyBtn" onclick="copyCode()"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>复制</button></div>
+      <button class="modal-btn" onclick="closeModal()">我知道了</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ========== 滚动通知条（胶囊气泡横滚 marquee） ========== */
+(function(){
+  var track=document.getElementById('notifyTrack');
+  function randomMsg(){
+    var prefix=['152','138','159','177','150','139','158','186','135','188'];
+    var p=prefix[Math.floor(Math.random()*prefix.length)];
+    var suffix=String(Math.floor(Math.random()*9000)+1000);
+    return '用户'+p+'****'+suffix+'抢到了';
+  }
+  var html='';
+  for(var i=0;i<10;i++){
+    html+='<span class="bubble">'+randomMsg()+'</span>';
+  }
+  track.innerHTML=html+html;
+})();
+
+/* ========== 手机号输入 → 显示验证码框 ========== */
+(function(){
+  var phoneInput=document.getElementById('phoneInput');
+  var verifySection=document.getElementById('verifySection');
+
+  var phoneHint=document.getElementById('phoneHintImg');
+  phoneInput.addEventListener('focus',function(){
+    phoneHint.classList.add('hidden');
+  });
+  phoneInput.addEventListener('blur',function(){
+    if(!this.value.trim())phoneHint.classList.remove('hidden');
+  });
+  phoneInput.addEventListener('input',function(){
+    var val=this.value.trim();
+    if(val.length===11){
+      verifySection.classList.add('show');
+      phoneHint.classList.add('hidden');
+    }else{
+      verifySection.classList.remove('show');
+      if(!this.value.trim())phoneHint.classList.remove('hidden');
+    }
+  });
+})();
+
+/* ========== 获取验证码 ========== */
+var verifyTimer=null;
+function sendVerifyCode(){
+  var btn=document.getElementById('verifyCodeBtn');
+  if(btn.disabled)return;
+  btn.disabled=true;
+  var seconds=60;
+  btn.textContent=seconds+'s';
+  verifyTimer=setInterval(function(){
+    seconds--;
+    btn.textContent=seconds+'s';
+    if(seconds<=0){
+      clearInterval(verifyTimer);
+      btn.disabled=false;
+      btn.textContent='获取验证码';
+    }
+  },1000);
+}
+
+/* ========== 领取处理 ========== */
+function handleClaim(){
+  var phone=document.getElementById('phoneInput').value.trim();
+  if(!phone||phone.length<11){
+    document.getElementById('phoneWrap').classList.add('shake');
+    setTimeout(function(){document.getElementById('phoneWrap').classList.remove('shake')},500);
+    return;
+  }
+  
+  var verifySection=document.getElementById('verifySection');
+  if(verifySection.classList.contains('show')){
+    var code=document.getElementById('verifyInput').value.trim();
+    if(!code||code.length<4){
+      document.getElementById('verifyInput').parentElement.classList.add('shake');
+      setTimeout(function(){document.getElementById('verifyInput').parentElement.classList.remove('shake')},500);
+      return;
+    }
+  }
+
+  if(!document.getElementById('agree').checked){alert('请先同意相关协议');return;}
+
+  var overlay=document.getElementById('loadingOverlay');
+  var progressBar=document.getElementById('progressBar');
+  var mainText=document.getElementById('loadingMain');
+  var percentText=document.getElementById('loadingPercent');
+  overlay.classList.add('active');progressBar.style.width='0%';percentText.textContent='0%';
+
+  var steps=[
+    {text:'正在为您匹配专属福利...',progress:33},
+    {text:'正在校验领取资格...',progress:66},
+    {text:'正在发放奖励...',progress:100}
+  ];
+  var stepIndex=0;
+  var interval=setInterval(function(){
+    if(stepIndex<steps.length){
+      mainText.textContent=steps[stepIndex].text;
+      document.getElementById('loadingStep').textContent='步骤 '+(stepIndex+1)+'/3';
+      percentText.textContent=steps[stepIndex].progress+'%';
+      progressBar.style.width=steps[stepIndex].progress+'%';stepIndex++;
+    }
+  },800);
+
+  setTimeout(function(){clearInterval(interval);progressBar.style.width='100%';mainText.textContent='领取成功！';document.getElementById('loadingStep').textContent='步骤 3/3';percentText.textContent='100%';},2500);
+  setTimeout(function(){overlay.classList.remove('active');document.getElementById('modalOverlay').classList.add('active');},3000);
+}
+function closeModal(){document.getElementById('modalOverlay').classList.remove('active');}
+
+/* ========== 兑换码复制 ========== */
+var COPY_SVG='<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+var CHECK_SVG='<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>';
+function copyCode(){
+  var code=document.getElementById('codeText').textContent.trim();
+  var toast=document.getElementById('copyToast');
+  var btn=document.getElementById('copyBtn');
+  function showOk(){
+    toast.classList.add('show');
+    if(btn){
+      btn.classList.add('copied');
+      btn.innerHTML=CHECK_SVG+'已复制';
+      setTimeout(function(){
+        btn.classList.remove('copied');
+        btn.innerHTML=COPY_SVG+'复制';
+      },1500);
+    }
+    setTimeout(function(){toast.classList.remove('show')},1500);
+  }
+  function fallback(){
+    var ta=document.createElement('textarea');
+    ta.value=code;ta.style.position='fixed';ta.style.opacity='0';
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy')}catch(e){}
+    document.body.removeChild(ta);showOk();
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(code).then(showOk).catch(fallback);
+  }else{fallback();}
+}
+
+/* ========== 兑换码小爆炸粒子（弹窗出现时从文本中心炸开） ========== */
+(function(){
+  if(/[?&#]adjust/.test(location.href))return;
+  var overlay=document.getElementById('modalOverlay');
+  var code=document.getElementById('codeText');
+  if(!overlay||!code)return;
+  var fired=false;
+
+  function burst(){
+    var rect=code.getBoundingClientRect();
+    var cx=rect.left+rect.width/2, cy=rect.top+rect.height/2;
+    var colors=['#ff8ab3','#ff5e9c','#ffc2dd','#ffd54f','#ffffff'];
+    for(var i=0;i<14;i++){
+      (function(i){
+        var p=document.createElement('span');
+        var ang=(Math.PI*2*i)/14+Math.random()*.6;
+        var dist=45+Math.random()*55;
+        var size=3+Math.random()*4;
+        var color=colors[i%colors.length];
+        p.style.cssText='position:fixed;left:'+cx+'px;top:'+cy+'px;width:'+size+'px;height:'+size+'px;border-radius:50%;background:'+color+';box-shadow:0 0 6px '+color+';pointer-events:none;z-index:250;transform:translate(-50%,-50%);';
+        document.body.appendChild(p);
+        var tx=Math.cos(ang)*dist, ty=Math.sin(ang)*dist;
+        function kill(){if(p.parentNode)p.parentNode.removeChild(p)}
+        if(p.animate){
+          var a=p.animate([
+            {transform:'translate(-50%,-50%) scale(1)',opacity:1},
+            {transform:'translate(calc(-50% + '+tx+'px),calc(-50% + '+ty+'px)) scale(0)',opacity:0}
+          ],{duration:600+Math.random()*350,easing:'cubic-bezier(.15,.7,.3,1)'});
+          a.onfinish=kill;
+        }else{
+          setTimeout(kill,900);
+        }
+      })(i);
+    }
+  }
+
+  /* 弹窗出场：从卡片中心炸开一圈金色火花 */
+  function cardSparks(){
+    var card=document.querySelector('.modal');
+    if(!card)return;
+    var r=card.getBoundingClientRect();
+    var cx=r.left+r.width/2, cy=r.top+r.height/2;
+    var colors=['#ffd970','#fff3c4','#ffb347','#ffffff'];
+    for(var i=0;i<20;i++){
+      (function(i){
+        var p=document.createElement('span');
+        var ang=(Math.PI*2*i)/20+Math.random()*.4;
+        var dist=Math.min(r.width,r.height)*(.5+Math.random()*.5);
+        var size=2+Math.random()*4;
+        var color=colors[i%colors.length];
+        p.style.cssText='position:fixed;left:'+cx+'px;top:'+cy+'px;width:'+size+'px;height:'+size+'px;border-radius:50%;background:'+color+';box-shadow:0 0 8px '+color+';pointer-events:none;z-index:240;transform:translate(-50%,-50%);';
+        document.body.appendChild(p);
+        var tx=Math.cos(ang)*dist, ty=Math.sin(ang)*dist;
+        function kill(){if(p.parentNode)p.parentNode.removeChild(p)}
+        if(p.animate){
+          var a=p.animate([
+            {transform:'translate(-50%,-50%) scale(.4)',opacity:0},
+            {transform:'translate(-50%,-50%) scale(1)',opacity:1,offset:.15},
+            {transform:'translate(calc(-50% + '+tx+'px),calc(-50% + '+ty+'px)) scale(0)',opacity:0}
+          ],{duration:750+Math.random()*450,easing:'cubic-bezier(.15,.7,.3,1)'});
+          a.onfinish=kill;
+        }else{
+          setTimeout(kill,1100);
+        }
+      })(i);
+    }
+  }
+
+  var obs=new MutationObserver(function(){
+    if(overlay.classList.contains('active')&&!fired){
+      fired=true;
+      setTimeout(cardSparks,90);   /* 卡片刚出现时先炸火花 */
+      setTimeout(burst,350);       /* 与 code-bomb 的 delay 对齐 */
+      setTimeout(function(){fired=false},1400);
+    }
+  });
+  obs.observe(overlay,{attributes:true,attributeFilter:['class']});
+})();
+
+/* ========== 弹窗卡片比例 = 底图真实比例（保证像素边框完整不变形） ========== */
+(function(){
+  var bg=document.querySelector('.modal-bg');
+  var modal=document.querySelector('.modal');
+  if(!bg||!modal)return;
+  function set(){
+    if(bg.naturalWidth&&bg.naturalHeight){
+      modal.style.aspectRatio=bg.naturalWidth+'/'+bg.naturalHeight;
+    }
+  }
+  if(bg.complete)set();else bg.addEventListener('load',set);
+})();
+
+/* ========== 弹窗元素可视化调整模式：网址后加 ?adjust 开启，调完复制参数发回即可 ========== */
+(function(){
+  if(!/[?&#]adjust/.test(location.href))return;
+  document.body.classList.add('adjust-mode');   /* 调整模式下关闭弹窗出场特效，避免干扰拖动 */
+  var modal=document.querySelector('.modal');
+  var overlay=document.getElementById('modalOverlay');
+  if(!modal||!overlay)return;
+
+  /* 第一页默认把验证码框显示出来，方便调整位置 */
+  var verifySection=document.getElementById('verifySection');
+  if(verifySection)verifySection.style.display='block';
+
+  function q(s){return modal.querySelector(s)}
+  /* 已按用户复制的参数固化：弹窗卡片相对视口，内部元素相对卡片 */
+  /* 调整模式初值：宽屏沿用用户参数，手机端使用居中按屏宽的等价位置 */
+  var isSmall=window.innerWidth<=768;
+  var mobileW=Math.round(Math.min(window.innerWidth*.86,340)/window.innerWidth*1000)/10;
+  var modalLeft=isSmall?50:41.1, modalTop=isSmall?50:27.1, modalWidth=isSmall?mobileW:17.7;
+  var items=[
+    /* 第二页：弹窗内部（已按 ?adjust 固化） */
+    {name:'弹窗卡片',el:modal,    left:modalLeft,top:modalTop,width:modalWidth,font:0,page:2},
+    {name:'打勾图',  el:q('.modal .check'), left:43.6, top:2.9,  width:19, font:0,  page:2},
+    {name:'标题',    el:q('.modal h2'),     left:11.6, top:13.5, width:80, font:32, page:2},
+    {name:'文案',    el:q('.modal p'),      left:10.2, top:24,   width:84, font:16, page:2},
+    {name:'奖励条',  el:q('.reward-row'),   left:9.1,  top:37.3, width:84, font:0,  page:2},
+    {name:'兑换码行',el:q('.redeem-code'),  left:3.8,  top:61.3, width:52, font:0,  page:2},
+    {name:'按钮',    el:q('.modal-btn'),    left:21,   top:72.9, width:60, font:0,  page:2},
+    /* 第一页：主页面元素（均可拖动 / 滚轮微调） */
+    {name:'第一步提示',  el:document.getElementById('phoneHintImg'),      tx:0,   ty:0,  z:95, page:1},
+    {name:'手机号框',    el:document.getElementById('phoneWrap'),         tx:-3,  ty:-1, page:1},
+    {name:'第二步提示',  el:document.querySelector('.verify-step-img'),   tx:-14, ty:-2,  page:1},
+    {name:'验证码框',    el:verifySection,                               tx:-1,  ty:2,   page:1},
+    {name:'获取验证码按钮',el:document.getElementById('verifyCodeBtn'),   tx:-32, ty:0,   page:1},
+    {name:'协议',        el:document.querySelector('.agree-section'),    tx:0,  ty:4,   page:1},
+    {name:'领取按钮',    el:document.querySelector('.claim-btn-crop'),   tx:-4, ty:8,   page:1}
+  ].filter(function(it){return it.el});
+
+  /* 左上角：第一页 / 第二页 切换（缩小，少遮挡） */
+  var pageToggle=document.createElement('div');
+  pageToggle.style.cssText='position:fixed;top:8px;left:8px;z-index:1000;display:flex;gap:6px;';
+  pageToggle.innerHTML='<button id="pg1" style="padding:4px 10px;border:none;border-radius:7px;background:#888;color:#fff;font-weight:bold;cursor:pointer;font-size:11px">第一页</button><button id="pg2" style="padding:4px 10px;border:none;border-radius:7px;background:#ffd54f;color:#4a3010;font-weight:bold;cursor:pointer;font-size:11px">第二页</button>';
+  document.body.appendChild(pageToggle);
+
+  /* 参数面板：左下角小药丸，默认收起，展开也不挡中间画面 */
+  var panel=document.createElement('div');
+  panel.style.cssText='position:fixed;bottom:10px;left:10px;z-index:1000;background:rgba(0,0,0,.72);color:#fff;border-radius:10px;font-size:11px;line-height:1.6;font-family:Consolas,monospace;text-align:left;max-width:min(74vw,300px);overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.3);';
+  panel.innerHTML='<div id="adjHead" style="padding:5px 10px;cursor:pointer;font-weight:bold;font-family:Microsoft YaHei;display:flex;align-items:center;gap:6px"><span>参数</span><span id="adjArrow" style="font-size:10px">▴</span></div>'+
+    '<div id="adjBody" style="padding:0 10px 9px;display:none">'+
+    '<div style="margin-bottom:4px;font-family:Microsoft YaHei">拖动=移动 · 滚轮=缩放（标题/文案滚轮改字号）<br>弹窗卡片可整体拖动/缩放 · 默认停在最后一页</div>'+
+    '<pre id="adjInfo" style="margin:0 0 8px;white-space:pre-wrap;max-height:30vh;overflow:auto"></pre><button id="adjCopy" style="padding:4px 10px;border:none;border-radius:6px;background:#ffd54f;color:#4a3010;font-weight:bold;cursor:pointer;font-size:11px">复制参数</button></div>';
+  document.body.appendChild(panel);
+  var info=document.getElementById('adjInfo');
+  /* 调整模式下禁用所有业务点击，避免拖动时误触发关闭并回到第一页 */
+  window.closeModal=function(){};
+  ['.claim-btn-crop img','#verifyCodeBtn','.modal-btn'].forEach(function(sel){
+    var el=document.querySelector(sel);
+    if(el)el.removeAttribute('onclick');
+  });
+  items.forEach(function(it){
+    it.el.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();},true);
+  });
+  overlay.addEventListener('click',function(e){e.stopPropagation()},true);
+  document.getElementById('adjHead').addEventListener('click',function(){
+    var body=document.getElementById('adjBody'),arrow=document.getElementById('adjArrow');
+    var open=body.style.display!=='none';
+    body.style.display=open?'none':'block';
+    arrow.textContent=open?'▸':'▾';
+  });
+
+  function showPage(p){
+    if(p===2){overlay.classList.add('active');}
+    else{overlay.classList.remove('active');}
+    var b1=document.getElementById('pg1'),b2=document.getElementById('pg2');
+    b1.style.background=p===1?'#ffd54f':'#888';b1.style.color=p===1?'#4a3010':'#fff';
+    b2.style.background=p===2?'#ffd54f':'#888';b2.style.color=p===2?'#4a3010':'#fff';
+    /* 非当前页元素禁用指针事件，避免两层互相遮挡拖动 */
+    items.forEach(function(it){it.el.style.pointerEvents=(it.page===p)?'auto':'none';});
+  }
+  document.getElementById('pg1').addEventListener('click',function(){showPage(1)});
+  document.getElementById('pg2').addEventListener('click',function(){showPage(2)});
+
+  function dump(it){
+    if(it.page===2){
+      var t=it.name+': left:'+it.left+'%; top:'+it.top+'%;';
+      if(it.font)t+=' font-size:'+it.font+'px;';
+      if(it.width!=null)t+=' width:'+it.width+'%';
+      return t;
+    }
+    return it.name+': translate('+(it.tx||0)+'px,'+(it.ty||0)+'px)';
+  }
+
+  function apply(){
+    items.forEach(function(it){
+      var s=it.el.style;
+      if(it.page===2){
+        s.position='absolute';
+        s.left=it.left+'%';
+        s.top=it.top+'%';
+        s.margin='0';
+        s.textAlign='center';
+        if(it.width!=null)s.width=it.width+'%';
+        if(it.font)s.fontSize=it.font+'px';
+      }else{
+        s.transform='translate('+(it.tx||0)+'px,'+(it.ty||0)+'px)';
+        s.zIndex=it.z||80;   /* 提升层级，避免被相邻元素压住抓不到 */
+      }
+      s.animation='none';   /* 关掉呼吸动画，避免覆盖拖拽的 transform */
+      s.cursor='move';
+      s.touchAction='none';
+    });
+    info.textContent=items.map(dump).join('\n')+
+      '\n弹窗: aspect-ratio:'+(modal.style.aspectRatio||'auto')+'; width:'+(modal.style.width||'320px');
+  }
+  apply();
+  showPage(2);  /* 默认停在最后一页（弹窗），点左上角“第一页”可切回 */
+
+  items.forEach(function(it){
+    var sx,sy,ol,ot,drag=false;
+    it.el.addEventListener('pointerdown',function(e){
+      drag=true;sx=e.clientX;sy=e.clientY;
+      if(it.page===2){ol=it.left;ot=it.top;}else{ol=it.tx;ot=it.ty;}
+      try{it.el.setPointerCapture(e.pointerId)}catch(err){}
+      e.preventDefault();e.stopPropagation();
+    });
+    it.el.addEventListener('pointermove',function(e){
+      if(!drag)return;
+      if(it.page===2){
+        var w=modal.offsetWidth||1,h=modal.offsetHeight||1;
+        it.left=Math.round((ol+(e.clientX-sx)/w*100)*10)/10;
+        it.top=Math.round((ot+(e.clientY-sy)/h*100)*10)/10;
+      }else{
+        it.tx=Math.round(ol+(e.clientX-sx));
+        it.ty=Math.round(ot+(e.clientY-sy));
+      }
+      apply();
+    });
+    it.el.addEventListener('pointerup',function(){drag=false});
+    it.el.addEventListener('wheel',function(e){
+      e.preventDefault();e.stopPropagation();
+      if(it.page===2){
+        if(it.font){it.font=Math.max(10,Math.min(40,Math.round(it.font+(e.deltaY<0?2:-2))));}
+        else{it.width=Math.max(8,Math.min(110,Math.round(it.width+(e.deltaY<0?2:-2))));}
+      }else{
+        it.ty=Math.max(-400,Math.min(400,Math.round(it.ty+(e.deltaY<0?-4:4))));
+      }
+      apply();
+    },{passive:false});
+  });
+
+  document.getElementById('adjCopy').addEventListener('click',function(){
+    var btn=this;
+    var txt=items.map(dump).join('\n')+
+      '\n弹窗: aspect-ratio:'+(modal.style.aspectRatio||'auto')+'; width:'+(modal.style.width||'320px');
+    function done(){btn.textContent='已复制';setTimeout(function(){btn.textContent='复制参数'},1200);}
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(done);
+    }else{
+      var ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();
+      try{document.execCommand('copy')}catch(e){}document.body.removeChild(ta);done();
+    }
+  });
+})();
+</script>
+</body>
+</html>
